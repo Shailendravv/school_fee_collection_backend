@@ -1,4 +1,4 @@
-"""Every fee, student and invoice route against every role it must refuse."""
+"""Every fee, student, invoice and collection route against every role it must refuse."""
 
 import re
 from collections.abc import Callable
@@ -35,6 +35,9 @@ ALLOWED: dict[tuple[str, str], tuple[Role, ...]] = {
     ("post", "/invoices/generate"): ACCOUNTS,
     ("get", "/invoices"): STAFF_ROLES,
     ("get", "/invoices/{invoice_id}"): EVERYONE,
+    ("post", "/collections"): STAFF_ROLES,
+    ("get", "/receipts/{receipt_no}"): EVERYONE,
+    ("get", "/students/{student_id}/receipts"): EVERYONE,
 }
 REFUSED = [
     pytest.param(method, path, role, id=f"{method} {path} {role}")
@@ -62,7 +65,15 @@ async def test_a_role_without_permission_gets_403(
 
 
 async def test_the_table_above_covers_every_route(app: FastAPI) -> None:
-    prefixes = ("/academic-years", "/classes", "/fee-", "/students", "/invoices")
+    prefixes = (
+        "/academic-years",
+        "/classes",
+        "/fee-",
+        "/students",
+        "/invoices",
+        "/collections",
+        "/receipts",
+    )
     routes = {
         (method, path.removeprefix("/api/v1"))
         for path, operations in app.openapi()["paths"].items()

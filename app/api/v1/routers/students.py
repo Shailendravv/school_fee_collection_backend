@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1.params import Accounts, Paging, Staff, StaffOrParent
 from app.core.deps import SessionDep
+from app.schemas.collections import ReceiptSummary
 from app.schemas.common import Envelope, PagedEnvelope, PageMeta
 from app.schemas.invoices import DuesRead
 from app.schemas.students import (
@@ -11,7 +12,7 @@ from app.schemas.students import (
     StudentStatus,
     StudentUpdate,
 )
-from app.services import billing, invoicing, students
+from app.services import billing, invoicing, receipts, students
 
 router = APIRouter(prefix="/students", tags=["students"])
 
@@ -69,3 +70,15 @@ async def get_dues(
 ) -> Envelope[DuesRead]:
     dues = await invoicing.dues(session, actor, student_id, billing.today_in_india())
     return Envelope(data=dues)
+
+
+@router.get("/{student_id}/receipts")
+async def list_receipts(
+    student_id: int, session: SessionDep, actor: StaffOrParent, page: Paging
+) -> PagedEnvelope[ReceiptSummary]:
+    items, total = await receipts.list_for_student(
+        session, actor, student_id, page.number, page.size
+    )
+    return PagedEnvelope(
+        data=items, meta=PageMeta(page=page.number, page_size=page.size, total=total)
+    )

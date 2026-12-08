@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from app.models.base import Base
 from app.models.fees import AcademicYear, FeeHead, FeeStructure, Frequency, SchoolClass
+from app.models.invoice import StudentInvoice, StudentInvoiceLine
 from app.models.student import Student
 
 _serial = itertools.count(1)
@@ -74,3 +75,34 @@ class School:
             "class_id": school_class.id,
         }
         return await self.save(Student(**(values | fields)))
+
+    async def invoice(
+        self,
+        student: Student,
+        year: AcademicYear,
+        *amounts: str,
+        period_key: str = "2026-04",
+    ) -> tuple[StudentInvoice, list[StudentInvoiceLine]]:
+        """An invoice with one fee line per amount."""
+        total = sum((Decimal(amount) for amount in amounts), Decimal("0.00"))
+        invoice = await self.save(
+            StudentInvoice(
+                student_id=student.id,
+                academic_year_id=year.id,
+                period_key=period_key,
+                due_date=date.fromisoformat(f"{period_key}-10"),
+                subtotal=total,
+                total_amount=total,
+            )
+        )
+        lines = [
+            await self.save(
+                StudentInvoiceLine(
+                    invoice_id=invoice.id,
+                    description=f"Sample fee {number}",
+                    amount=Decimal(amount),
+                )
+            )
+            for number, amount in enumerate(amounts, start=1)
+        ]
+        return invoice, lines

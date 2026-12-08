@@ -4,7 +4,17 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1.routers import auth, fees, health, invoices, me, students, users
+from app.api.v1.routers import (
+    auth,
+    collections,
+    fees,
+    health,
+    invoices,
+    me,
+    receipts,
+    students,
+    users,
+)
 from app.core.config import Settings, get_settings
 from app.core.db import create_engine
 from app.core.errors import register_error_handlers
@@ -41,6 +51,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         fees.router,
         students.router,
         invoices.router,
+        collections.router,
+        receipts.router,
     ):
         app.include_router(router, prefix="/api/v1")
     return app

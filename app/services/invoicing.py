@@ -13,7 +13,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Numeric, Select, column, func, select, table
+from sqlalchemy import Select, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +24,7 @@ from app.models.invoice import (
     StudentInvoice,
     StudentInvoiceLine,
 )
+from app.models.ledger import FeeTransactionAllocation
 from app.models.student import Student
 from app.models.user import User
 from app.schemas.invoices import (
@@ -40,13 +41,6 @@ from app.services.store import not_found, unknown_reference
 from app.services.students import visible_student
 
 ZERO = Decimal("0.00")
-# Read-only here; the collection slice adds the model and writes to it.
-allocations = table(
-    "fee_transaction_allocations",
-    column("invoice_line_id"),
-    column("amount", Numeric(12, 2)),
-)
-
 Due = tuple[FeeStructure, FeeHead]
 
 
@@ -233,8 +227,11 @@ async def get_invoice(session: AsyncSession, actor: User, invoice_id: int) -> In
 async def dues(session: AsyncSession, actor: User, student_id: int, today: date) -> DuesRead:
     """Unpaid fee and late-fee lines, oldest due first."""
     paid = (
-        select(allocations.c.invoice_line_id, func.sum(allocations.c.amount).label("amount"))
-        .group_by(allocations.c.invoice_line_id)
+        select(
+            FeeTransactionAllocation.invoice_line_id,
+            func.sum(FeeTransactionAllocation.amount).label("amount"),
+        )
+        .group_by(FeeTransactionAllocation.invoice_line_id)
         .subquery()
     )
     outstanding = StudentInvoiceLine.amount - func.coalesce(paid.c.amount, 0)
