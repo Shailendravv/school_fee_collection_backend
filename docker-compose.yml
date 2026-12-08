@@ -1,0 +1,26 @@
+# Local Postgres for development and tests. Host port 5433, so it does not clash with a
+# Postgres installed directly on the machine. Local-only credentials; not used anywhere else.
+name: eduledger
+
+services:
+  db:
+    image: postgres:16
+    container_name: eduledger-pg
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: eduledger_dev
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "eduledger_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+

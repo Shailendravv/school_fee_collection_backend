@@ -1,0 +1,36 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Coverage and build output
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Database dumps and exports: they can hold student, parent and payment data.
+# (*.sql stays tracked: migrations are SQL.)
+*.dump
+*.backup
+*.sql.gz
+*.csv
+*.xlsx
+
+# Logs, editor and OS files
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
