@@ -23,6 +23,14 @@ There is no self-registration. Create the first admin once; the command prints a
 uv run python -m app.cli create-admin --email sample.admin@example.test --name "Sample Admin"
 ```
 
+## Sample data
+
+```bash
+uv run python -m app.seed_sample --students 50
+```
+
+Adds labelled sample classes, fees, students, invoices and three staff accounts (passwords printed once). It refuses production and databases with non-sample students. Rows can't be removed by the app afterwards.
+
 ## Database roles
 
 The API connects as `eduledger_api`, which cannot change or delete ledger and audit rows. A new database volume gets the role from `docker/initdb/`. For a volume created before that script existed, run once:

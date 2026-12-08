@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
@@ -301,7 +302,7 @@ async def test_every_route_that_is_not_public_needs_a_token(app: FastAPI, api: A
         for method in operations:
             if (method, path) in PUBLIC_ROUTES:
                 continue
-            url = path.replace("{user_id}", "1")
+            url = re.sub(r"\{\w+\}", "1", path)
             response = await api.request(method.upper(), url, headers=CSRF)
             assert response.status_code == 401, f"{method} {path}"
             checked.append(path)

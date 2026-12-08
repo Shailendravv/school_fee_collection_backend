@@ -20,6 +20,7 @@ from app.core.config import Settings
 from app.core.db import get_session
 from app.main import create_app
 from app.models.user import Role, User
+from tests.api.school import School
 from tests.conftest import UNREACHABLE_DATABASE_URL, client_for
 
 ORIGIN = "http://localhost:3000"
@@ -114,3 +115,8 @@ def bearer(settings: Settings) -> Callable[[User], dict[str, str]]:
         return {"Authorization": f"Bearer {token}"}
 
     return header
+
+
+@pytest.fixture
+def school(connection: AsyncConnection) -> School:
+    return School(connection)
