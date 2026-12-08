@@ -6,7 +6,7 @@ from typing import Any
 from sqlalchemy import create_engine, pool
 
 from alembic import context
-from app.core.config import get_settings
+from app.core.config import DatabaseSettings
 from app.models.base import Base
 
 if context.config.config_file_name is not None:
@@ -17,14 +17,15 @@ target_metadata = Base.metadata
 
 
 def database_url() -> str:
-    return context.config.get_main_option("sqlalchemy.url") or get_settings().migration_url
+    return context.config.get_main_option("sqlalchemy.url") or DatabaseSettings().migration_url
 
 
 def include_object(
     _object: Any, _name: str | None, type_: str, reflected: bool, compare_to: Any
 ) -> bool:
-    # Tables created by SQL migrations have no model yet; autogenerate must not drop them.
-    return not (type_ == "table" and reflected and compare_to is None)
+    # SQL migrations create tables that have no model yet, and own every index (partial and
+    # expression indexes do not round-trip). Autogenerate must not drop either.
+    return not (type_ in {"table", "index"} and reflected and compare_to is None)
 
 
 def run_migrations_offline() -> None:

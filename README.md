@@ -8,12 +8,30 @@ Start Docker Desktop first.
 
 ```bash
 uv sync
-cp .env.example .env              # local Docker values, no secrets
+cp .env.example .env              # then set JWT_SECRET (the file says how)
 docker compose up -d --wait       # Postgres 16 on 127.0.0.1:5433
 uv run alembic upgrade head       # create the tables
 uv run fastapi dev app/main.py    # http://localhost:8000/docs
 curl http://localhost:8000/api/v1/health
 ```
+
+## First sign-in
+
+There is no self-registration. Create the first admin once; the command prints a temporary password that must be changed at first sign-in.
+
+```bash
+uv run python -m app.cli create-admin --email sample.admin@example.test --name "Sample Admin"
+```
+
+## Database roles
+
+The API connects as `eduledger_api`, which cannot change or delete ledger and audit rows. A new database volume gets the role from `docker/initdb/`. For a volume created before that script existed, run once:
+
+```bash
+docker exec eduledger-pg psql -U postgres -c "CREATE ROLE eduledger_api LOGIN PASSWORD 'eduledger_api' IN ROLE eduledger_app;"
+```
+
+A migration that adds a table must also `GRANT` on it to `eduledger_app`.
 
 ## Check
 

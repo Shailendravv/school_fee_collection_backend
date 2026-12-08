@@ -9,6 +9,8 @@ def create_engine(url: str) -> AsyncEngine:
         url,
         pool_pre_ping=True,
         pool_size=5,
+        # Database errors get logged; keep password and token hashes out of them.
+        hide_parameters=True,
         connect_args={"connect_timeout": 5},
     )
 
